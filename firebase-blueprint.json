@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "Submission": {
+      "title": "Submission",
+      "description": "A student's icebreaker entry.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "program": { "type": "string" },
+        "gcash": { "type": "string" },
+        "prediction": { "type": "string" },
+        "uid": { "type": "string" },
+        "score": { "type": "number" },
+        "headline": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "program", "gcash", "prediction", "uid", "createdAt"]
+    },
+    "AppStatus": {
+      "title": "AppStatus",
+      "description": "Global state for the icebreaker session.",
+      "type": "object",
+      "properties": {
+        "timerStartedAt": { "type": "string", "format": "date-time" },
+        "duration": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "isReset": { "type": "boolean" }
+      }
+    }
+  },
+  "firestore": {
+    "submissions": {
+      "schema": "Submission",
+      "description": "Collection of student entries."
+    },
+    "status": {
+      "schema": "AppStatus",
+      "description": "Singleton configuration for the session."
+    }
+  }
+}

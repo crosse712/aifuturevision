@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Admins collection
+    match /admins/{userId} {
+      // Allow any authenticated user to check their own admin status
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      // Allow the designated owner email to bootstrap admin status
+      allow write: if isSignedIn() && (
+        request.auth.token.email == "kat.hervera@gmail.com" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Submissions
+    match /submissions/{submissionId} {
+      // Students can create their own record
+      allow create: if isSignedIn() 
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.fullName is string && request.resource.data.fullName.size() <= 100
+                    && request.resource.data.prediction is string && request.resource.data.prediction.size() <= 500
+                    && request.resource.data.gcash is string && request.resource.data.gcash.size() <= 20;
+      
+      // Students can ONLY read their own submission
+      allow get: if isSignedIn() && resource.data.uid == request.auth.uid;
+      
+      // Host can read all and update for processing
+      allow list, get, update, delete: if isSignedIn() && isHost();
+    }
+
+    // Status singleton
+    match /status/current {
+      allow read: if true;
+      allow write: if isSignedIn() && isHost();
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isHost() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+  }
+}
